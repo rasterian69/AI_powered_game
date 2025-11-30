@@ -362,7 +362,7 @@ def start_game(share=False):
     demo = gr.ChatInterface(
         fn=main_loop,
         chatbot=gr.Chatbot(
-            height=320,
+            height=800,
             placeholder="Type 'start game', 'inventory', 'save game', 'load game', 'whereami'...",
             type="messages",
         ),

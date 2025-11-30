@@ -7,17 +7,11 @@ AI-Powered RPG is an offline, text-based adventure game powered by Llama 3.1 run
 Key Features 
 
 Offline AI engine: Uses the local Ollama runtime with the mistral:latest — no internet or API key required. 
-
 Dynamic storytelling: The AI Game Master narrates each scene and reacts to player actions. 
-
 Persistent world: World data is stored in fantasy_world.json, generated from a separate world-builder script. 
-
 Save & load system: Progress, inventory, and story history are preserved in game_save.json. 
-
 Automatic inventory tracking: The AI detects when items are gained or lost and updates the player’s inventory accordingly. 
-
 Safety layer: A lightweight local safety checker filters unsafe or inappropriate content. 
-
 Gradio chat interface: Clean browser-based UI for gameplay (http://127.0.0.1:7860). 
 
 File Structure 
