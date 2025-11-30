@@ -1,0 +1,13 @@
+{
+  "name": "Ky'rennae",
+  "description": "",
+  "kingdoms": {
+    "Ky'rennae": {
+      "name": "Ky'rennae",
+      "description": "A land of ancient magic, where dragons once ruled the skies and elves danced under the starlight. The continents are scarred by a cataclysmic event known as \"The Shattering\", which shaped the modern world.",
+      "towns": {},
+      "npcs": {}
+    }
+  },
+  "start": "You are Elwyn, a lone wanderer who has roamed the lands of Ky'rennae for nigh on 20 years. Your past is shrouded in mystery, but whispers hint at a life marked by loss and abandonment. You stand at the edge of an unknown town, its wooden palisade gleaming in the morning sunlight as people bustle about their daily business. Before you lies the narrow dirt path that winds its way through the settlement's center, with market stalls and vendors' signs drawing your gaze to the lively hub of activity within."
+}
