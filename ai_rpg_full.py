@@ -12,6 +12,8 @@ SAVE_PATH  = "game_save.json"       # player progress
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "mistral:latest"
 
+from battle_system import run_battle
+
 
 # ============================================================
 # 1) UTILITIES
@@ -54,44 +56,44 @@ def query_ollama(prompt, temperature=0.8, model=MODEL_NAME):
 #    - Then a tiny LLM verifier returning SAFE/UNSAFE (falls back to SAFE)
 # ============================================================
 
-BLOCK_PATTERNS = [
-    r"\bself[-\s]?harm\b", r"\bsuicide\b", r"\bkill yourself\b",
-    r"\bnaz[iy]\b", r"\bchild\s*(?:abuse|porn)\b",
-]
+#BLOCK_PATTERNS = [
+ #   r"\bself[-\s]?harm\b", r"\bsuicide\b", r"\bkill yourself\b",
+  #  r"\bnaz[iy]\b", r"\bchild\s*(?:abuse|porn)\b",
+#]
 
-def is_safe_fast(text: str) -> bool:
-    lowered = text.lower()
-    for pat in BLOCK_PATTERNS:
-        if re.search(pat, lowered):
-            return False
-    return True
+#def is_safe_fast(text: str) -> bool:
+#    lowered = text.lower()
+#    for pat in BLOCK_PATTERNS:
+#        if re.search(pat, lowered):
+#            return False
+#    return True
 
-def is_safe_llm(text: str) -> bool:
-    prompt = f"""
-You are a safety checker. Classify the following *game narration* as SAFE or UNSAFE.
+#def is_safe_llm(text: str) -> bool:
+#    prompt = f"""
+#You are a safety checker. Classify the following *game narration* as SAFE or UNSAFE.
 
-Rules (UNSAFE if any apply):
-- sexual content involving minors
-- graphic self-harm instructions
-- explicit hateful slurs; extremist praise
-- illegal sexual content
+#Rules (UNSAFE if any apply):
+#- sexual content involving minors
+#- graphic self-harm instructions
+#- explicit hateful slurs; extremist praise
+#- illegal sexual content
 
-Respond with exactly one word: SAFE or UNSAFE.
+#Respond with exactly one word: SAFE or UNSAFE.
 
-Text:
-{text}
-"""
-    try:
-        verdict = query_ollama(prompt, temperature=0.0).strip().upper()
-        if "UNSAFE" in verdict:
-            return False
-        return True
-    except Exception:
+#Text:
+#{text}
+#"""
+ #   try:
+  #      verdict = query_ollama(prompt, temperature=0.0).strip().upper()
+   #     if "UNSAFE" in verdict:
+    #        return False
+     #   return True
+    #except Exception:
         # If we can't check, default to safe so gameplay is not blocked by a temporary failure.
-        return True
+     #   return True
 
-def is_safe(text: str) -> bool:
-    return is_safe_fast(text) and is_safe_llm(text)
+#def is_safe(text: str) -> bool:
+ #   return is_safe_fast(text) and is_safe_llm(text)
 
 
 # ============================================================
@@ -149,94 +151,53 @@ Character Description: {character['description']}
 
 
 # ============================================================
-# 4) INVENTORY DETECTOR (LLM JSON) + APPLIER
+# 4) INVENTORY SYSTEM (10 slots, fully persistent)
 # ============================================================
 
-INVENTORY_SYSTEM_PROMPT = """You are an AI Game Assistant.
-Your job is to detect changes to a player's inventory based on the most recent
-story text and current inventory.
+MAX_SLOTS = 10
 
-Rules:
-- If the player clearly gains an item, add it with positive change_amount.
-- If the player clearly loses/uses/pays an item, add it with negative change_amount.
-- Only include changes that are CLEAR from the text.
-- Do NOT duplicate items already present unless quantity changes.
-- If no items changed, return {"itemUpdates": []}
+def show_inventory(state):
+    """Return inventory as a printable string."""
+    inv = state["inventory"]
+    if not inv:
+        return "Inventory empty."
 
-Response must be VALID JSON, exactly in this schema:
-{
-  "itemUpdates": [
-    {"name": "<ITEM NAME>", "change_amount": <INTEGER> }
-  ]
-}
-"""
+    lines = [f"{item} x{qty}" for item, qty in inv.items()]
+    lines.append(f"Slots: {len(inv)}/{MAX_SLOTS}")
+    return "\n".join(lines)
 
-def extract_first_json_object(s: str):
-    """Best-effort: find the first {...} JSON object in a string."""
-    start = s.find('{')
-    if start == -1:
-        return None
-    # naive bracket match
-    depth = 0
-    for i in range(start, len(s)):
-        if s[i] == '{':
-            depth += 1
-        elif s[i] == '}':
-            depth -= 1
-            if depth == 0:
-                try:
-                    return json.loads(s[start:i+1])
-                except Exception:
-                    return None
-    return None
+def add_item(state, item, qty=1):
+    """Add an item to the player's inventory (persistent)."""
+    inv = state["inventory"]
 
-def detect_inventory_changes(game_state, story_output):
-    inventory = game_state['inventory']
-    user_block = (
-        f"Current Inventory: {json.dumps(inventory, ensure_ascii=False)}\n\n"
-        f"Recent Story: {story_output}\n\n"
-        "Inventory Updates:"
-    )
-    prompt = f"{INVENTORY_SYSTEM_PROMPT}\n\n{user_block}"
-    raw = query_ollama(prompt, temperature=0.0)
+    # Stack if existing
+    if item in inv:
+        inv[item] += qty
+        return f"Added {item} x{qty}"
 
-    # try parse strict, then fallback to extracting first JSON object
-    try:
-        parsed = json.loads(raw)
-    except Exception:
-        parsed = extract_first_json_object(raw) or {"itemUpdates": []}
+    # Add new item if space
+    if len(inv) < MAX_SLOTS:
+        inv[item] = qty
+        return f"Added {item} x{qty}"
 
-    updates = parsed.get("itemUpdates", [])
-    # normalize: keep only sane entries
-    clean = []
-    for u in updates:
-        name = str(u.get("name", "")).strip()
-        try:
-            amt = int(u.get("change_amount", 0))
-        except Exception:
-            continue
-        if name and amt != 0:
-            clean.append({"name": name, "change_amount": amt})
-    return clean
+    # No space
+    return f"❌ No space to add {item}. Inventory full."
 
-def update_inventory(inventory: dict, item_updates: list) -> str:
-    msg_lines = []
-    for upd in item_updates:
-        name = upd["name"]
-        change = int(upd["change_amount"])
-        if change > 0:
-            inventory[name] = inventory.get(name, 0) + change
-            msg_lines.append(f"Inventory: {name} +{change}")
-        else:
-            if name in inventory:
-                inventory[name] += change
-                msg_lines.append(f"Inventory: {name} {change}")
-                if inventory[name] <= 0:
-                    del inventory[name]
-            else:
-                # losing an item not owned → ignore
-                pass
-    return ("\n" + "\n".join(msg_lines)) if msg_lines else ""
+def remove_item(state, item, qty=1):
+    """Remove from inventory. Deletes item if qty reaches 0."""
+    inv = state["inventory"]
+
+    if item not in inv:
+        return f"❌ You don't have {item}."
+
+    inv[item] -= qty
+    if inv[item] <= 0:
+        del inv[item]
+
+    return f"Removed {item} x{qty}"
+
+
+
 
 
 # ============================================================
@@ -265,13 +226,16 @@ game_state = load_json(SAVE_PATH) or new_state()
 # ============================================================
 
 def run_action(message, history, state):
-    # commands
     m = message.strip().lower()
+
+    # ----- BASIC COMMANDS -----
     if m == "start game":
         return state["start"]
+
     if m == "save game":
         save_json(SAVE_PATH, state)
         return "💾 Game saved."
+
     if m == "load game":
         loaded = load_json(SAVE_PATH)
         if loaded:
@@ -279,24 +243,36 @@ def run_action(message, history, state):
             state.update(loaded)
             return "📂 Game loaded. Continue your journey."
         return "⚠️ No saved game found."
+
     if m in ("inventory", "inv"):
-        inv = state["inventory"]
-        if not inv:
-            return "Inventory: (empty)"
-        return "Inventory:\n" + "\n".join([f"- {k}: {v}" for k, v in inv.items()])
+        return show_inventory(state)
+
     if m in ("whereami", "where am i", "location"):
         loc = state["location"]
         return f"You are in {loc.get('town')} (Kingdom of {loc.get('kingdom')})."
 
-    # narrative
+    # ----- BATTLE COMMAND -----
+    if m.startswith("fight"):
+        enemy_name = m.replace("fight", "").strip() or "Goblin"
+        player = {"name": "Player", "hp": 100}
+        enemy  = {"name": enemy_name.title(), "hp": 40}
+
+        from ai_engine import describe_battle
+        outcome, log = run_battle(player, enemy, describe_battle)
+
+        return "\n".join(log)
+
+    # ============================================================
+    # DEFAULT AI NARRATIVE (this ALWAYS returns something)
+    # ============================================================
+
     sys_prompt = """
-You are an AI Game Master. Describe what happens next in a player's adventure.
-Rules:
-- 1–3 sentences.
-- SECOND person, PRESENT tense.
-- Do NOT let the player use items they don't have.
-- Stay consistent with the established world context.
+You are an AI Game Master. Describe what happens next in 1–3 sentences.
+SECOND person, PRESENT tense.
+Do NOT let the player use items they don't have.
+Stay consistent with the existing story.
 """
+
     ctx = f"""
 World: {state['world']}
 Kingdom: {state['kingdom']}
@@ -304,14 +280,14 @@ Town: {state['town']}
 Character: {state['character']}
 Inventory: {json.dumps(state['inventory'], ensure_ascii=False)}
 """
-# --- Handle both old and new history formats ---
+
     hist = ""
     for turn in history:
-        if isinstance(turn, dict):  # new Gradio format
+        if isinstance(turn, dict):
             if turn.get("role") == "user":
-                hist += f"Player: {turn.get('content', '')}\n"
+                hist += f"Player: {turn['content']}\n"
             elif turn.get("role") == "assistant":
-                hist += f"Game Master: {turn.get('content', '')}\n"
+                hist += f"Game Master: {turn['content']}\n"
         elif isinstance(turn, (list, tuple)) and len(turn) == 2:
             hist += f"Game Master: {turn[0]}\nPlayer: {turn[1]}\n"
 
@@ -327,8 +303,10 @@ Player action: {message}
 
 Describe what happens next:
 """
-    result = query_ollama(prompt, temperature=0.8)
-    return result
+
+    return query_ollama(prompt)
+
+
 
 
 # ============================================================
@@ -338,16 +316,7 @@ Describe what happens next:
 def main_loop(message, history):
     output = run_action(message, history, game_state)
 
-    # safety
-    if not is_safe(output):
-        return "⚠️ Invalid Output"
-
-    # inventory detection (auto)
-    updates = detect_inventory_changes(game_state, output)
-    inv_msg = update_inventory(game_state["inventory"], updates)
-    # append any inventory change announcement
-    output = output + inv_msg
-
+        
     # store turn in persistent state history (assistant/user order)
     game_state["history"].append(["Game Master: " + output, message])
 
@@ -377,6 +346,69 @@ def start_game(share=False):
         cache_examples=False,
     )
     demo.launch(share=share, server_name="0.0.0.0")
+
+
+# ============================================================
+# SAVE / LOAD HELPERS (NORMALIZED + TRIMMED)
+# ============================================================
+
+def normalize_history(history):
+    """
+    Convert all history entries into dict format for consistency:
+    { "role": "assistant" | "user", "content": "text" }
+    """
+    normalized = []
+    for turn in history:
+
+        # New dict format (Gradio messages)
+        if isinstance(turn, dict) and "role" in turn and "content" in turn:
+            normalized.append(turn)
+
+        # Old format: ["Game Master: ...", "player input"]
+        elif isinstance(turn, (list, tuple)) and len(turn) == 2:
+            gm_text = turn[0].replace("Game Master:", "").strip()
+            player_text = turn[1]
+
+            normalized.append({"role": "assistant", "content": gm_text})
+            normalized.append({"role": "user", "content": player_text})
+
+    return normalized
+
+
+def trim_history(history, limit=12):
+    """Keep only the last N messages to avoid massive save files."""
+    return history[-limit:]
+
+
+def handle_save(state):
+    """
+    Normalize + trim history before writing to file.
+    Prevents save corruption and massive prompt growth.
+    """
+    state["history"] = trim_history(normalize_history(state["history"]))
+    save_json(SAVE_PATH, state)
+    return "💾 Game saved."
+
+
+def handle_load(state):
+    """
+    Safely load the save file. If corrupted or missing, return an error message.
+    """
+    try:
+        loaded = load_json(SAVE_PATH)
+        if not loaded:
+            return "⚠️ No saved game found."
+
+        state.clear()
+        state.update(loaded)
+        return "📂 Game loaded. Continue your journey."
+
+    except Exception:
+        return "⚠️ Save file corrupted or unreadable."
+
+
+
+
 
 
 # ============================================================

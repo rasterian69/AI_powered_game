@@ -88,6 +88,58 @@
     [
       "Game Master: You grin confidently, despite the unease that's been growing inside you, and say with a chuckle, \"I'm off to investigate a dragon. I'll give you one of its wings after I kill it!\" The gaunt woman's expression doesn't change, but her gaze seems to flicker with interest for a moment before returning to its unnerving calmness.\n\nShe regards you for a moment, then nods once, as if acknowledging your audacity. \"Very well, brave adventurer,\" she says in that same voice that sends shivers down your spine. \"I'll accept your offer... conditionally.\" Her eyes seem to gleam with an otherworldly intensity as she continues, \"If you can bring me the wing of a dragon, I might consider helping you reach the ruins of El'goroth.\"\n\nShe pauses, then adds, \"But let's be clear: dragons are not something to be taken lightly. The woods are full of them now, and they're not exactly... welcoming to strangers.\" Her gaze seems to bore into your very soul once more as she concludes, \"You'll need to be clever if you want to get out of this alive.\"\n\nInventory remains the same: {\"cloth shirt\": 1, \"leather tunic\": 2}",
       "I'm off to investigate a dragon. I'll give you one of its wings after I kill it "
+    ],
+    [
+      "Game Master: As you scan the horizon, the sun sets, casting long shadows over the quaint settlement. The elders' huts and farmers' homes glow softly beneath the twilight, while the ancient tree at the town center stands tall and proud. A faint, familiar smell of smoked fish wafts through the air from the communal fire pit. You feel a sense of belonging in this peaceful place, but the call of the unknown beckons you.",
+      "look around"
+    ],
+    [
+      "Game Master: 📂 Game loaded. Continue your journey.",
+      "load game"
+    ],
+    [
+      "Game Master: As you lift your gaze from the worn map in front of you, a soft glow catches your eye through the settlement's eastern gate. A faint humming emanates from beyond, hinting at an unusual presence. You can make out the silhouette of a peculiar stone structure, unlike anything found within this town. Venturing forth may reveal new discoveries or dangers. What will you do?",
+      "look"
+    ],
+    [
+      "Game Master: As you stride towards the heart of the settlement, the humming grows louder. Upon reaching a cobblestone alley, a dimly lit building catches your eye - the Brothel. A burly figure looms at the entrance, blocking your path. He eyes you warily before gruffly asking if you have coin or business here. Your iron sword hangs heavy at your side.",
+      "go to the brothel in town"
+    ],
+    [
+      "Game Master: The burly figure shifts slightly, revealing a toothy grin. \"Alright, traveler,\" he grumbles, \"follow me.\" He leads you to the back of the brothel, where a veil-draped woman awaits. She curtsies with a sultry smile. \"Welcome, stranger,\" she purrs, her voice melodic and inviting. \"Tonight's special is Seraphina. The finest in these parts.\" You hand over your coin, and the woman nods to a door that slides open, revealing a dimly lit chamber bathed in candlelight. Inside, a woman with long silver hair and ethereal beauty stands before an ornate mirror, running her fingers through her locks. She turns as you enter, her eyes meeting yours. \"Ah, our guest has arrived,\" she says softly, offering you a knowing smile.",
+      "say I have money for the finest whore you offer"
+    ],
+    [
+      "Game Master: The woman's expression changes subtly, but her eyes never leave yours. \"Indeed,\" she murmurs, taking a step closer. Suddenly, a loud crash echoes from outside the brothel, followed by shouts and commotion. The woman's demeanor hardens as she glances towards the disturbance. \"It seems trouble has come knocking,\" she says coolly. \"I suggest you find another place to stay tonight.\" She steps back, leaving you standing in the dim chamber, listening to the growing chaos outside. You may choose to leave and investigate the commotion or remain here, but your presence is no longer welcome in this establishment.",
+      "I take out my hard shaft of man meat. I say you know what to do"
+    ],
+    [
+      "Game Master: Inventory:\n- cloth shirt: 1\n- iron sword: 1\n- leather tunic: 1",
+      "inventory"
+    ],
+    [
+      "Game Master: As you leave the brothel, you find chaos unfolding in the town square. A group of armed men, clad in chainmail and wielding swords, have stormed into the settlement, their banners emblazoned with the insignia of a distant kingdom. Townsfolk are scattering, some seeking shelter, others trying to defend their homes. You can hear cries for help and see buildings ablaze. The humming sound from earlier seems to be coming from these invaders, as if they are under some sort of enchantment. With your sword in hand, you must decide whether to join the town's defense or find a safer place to hide until the situation stabilizes.\nInventory: iron sword -1",
+      "go out site to see what is going on"
+    ],
+    [
+      "Game Master: 💾 Game saved.",
+      "save game"
+    ],
+    [
+      "Game Master: As you charge into the fray, the invaders turn their attention towards you. A leader steps forward, a tall man with a dark cloak and a glowing crystal in his hand. The humming intensifies as he raises the crystal high above his head, unleashing an eerie aura that envelops the town square. Sensing danger, several of the invaders close in on you, their swords flashing menacingly in the firelight. With your iron sword at the ready, you brace yourself for combat as the battle rages around you.",
+      "got to battle"
+    ],
+    [
+      "Game Master: You lunge forward, your iron sword slicing through the air towards the leader. The crystal in his hand glows brighter, and he raises it to deflect your attack. However, a sudden gust of wind whirls around him, deflecting your blow. In response, the leader steps back and points the crystal at you, unleashing a burst of energy that knocks you off balance. As you struggle to regain your footing, more invaders close in, pressing their advantage against the unprepared townsfolk. The battle rages on, with the fate of the settlement hanging in the balance.",
+      "swing sword at man"
+    ],
+    [
+      "Game Master: Inventory:\n- cloth shirt: 1\n- leather tunic: 1",
+      "inventory"
+    ],
+    [
+      "Game Master: As you focus your remaining strength and summon every ounce of courage, you lung forward, aiming the iron sword directly at the glowing crystal in the leader's hand. With a desperate, powerful swing, the sword collides with the crystal, shattering it into a thousand shards that scatter across the town square. The humming ceases instantly, and the invaders falter, their faces contorted in confusion as they stumble back, disoriented by the loss of their magic. Seizing this opportunity, you press your advantage, striking down the leader with a decisive blow.\n\nThe remaining invaders, now demoralized and confused, begin to flee from the square, hotly pursued by an enraged mob of townsfolk. The battle comes to an end, leaving behind destruction and loss but also a sense of victory for the beleaguered settlement. You stand amidst the chaos, your chest heaving, as you watch the invaders retreat, knowing that you played a vital role in their defeat. As the townsfolk gather around you, showering you with gratitude and praise, you realize that this may have been the defining moment of your journey thus far.\n\nInventory: iron sword -1 (broken)",
+      "use sword to destroy crystal"
     ]
   ],
   "inventory": {
